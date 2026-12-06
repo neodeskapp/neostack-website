@@ -16,7 +16,7 @@ cd dist && python3 -m http.server 4477                    # look at it on http:/
 ## Layout
 
 ```text
-build.mjs         the build: the frame of a page, the header, the footer, the home page's scenes
+build.mjs         the build: the frame of a page, the header, the footer, the home page's slabs
 check.mjs         what the build checks at its end
 src/text.mjs      every sentence, in English and German, the company's details and the links
 src/site.css      the styles
