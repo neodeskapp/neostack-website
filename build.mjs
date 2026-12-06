@@ -36,31 +36,19 @@ const glyph = ({ d, size }) => `<svg width="${size}" height="${size}" viewBox="0
 /** A page's address in a language: href('de', 'support') is /de/support/ */
 const href = (lang, page = '') => `${LANGS.find((l) => l.code === lang).prefix}/${page ? `${page}/` : ''}`;
 
-// ---------------------------------------------------------------- the marks as large shapes
+// ---------------------------------------------------------------- the marks
 
-/** NeoStack: the two slabs, as neodeskapp/branding draws them */
+/** NeoStack: the two slabs, as neodeskapp/branding draws them; the opening draws it larger
+    than the window */
 const LAYERS =
-	'<svg class="deco" viewBox="10 10 44 44" aria-hidden="true" focusable="false">' +
+	'<svg class="mark" viewBox="10 10 44 44" aria-hidden="true" focusable="false">' +
 	'<path class="sq" d="M23.584 27.261A11.901 7.855 0 0 1 40.416 27.261L50.514 33.926A11.901 7.855 0 0 1 50.514 45.034L40.416 51.699A11.901 7.855 0 0 1 23.584 51.699L13.486 45.034A11.901 7.855 0 0 1 13.486 33.926Z"/>' +
 	'<path class="ci" d="M23.584 12.301A11.901 7.855 0 0 1 40.416 12.301L50.514 18.966A11.901 7.855 0 0 1 50.514 30.074L40.416 36.739A11.901 7.855 0 0 1 23.584 36.739L13.486 30.074A11.901 7.855 0 0 1 13.486 18.966Z"/>' +
 	'<path class="ov" d="M16.404 32L23.584 27.261A11.901 7.855 0 0 1 40.416 27.261L47.596 32L40.416 36.739A11.901 7.855 0 0 1 23.584 36.739Z"/></svg>';
-/** NeoDesk: the square, the circle and what they share */
-const DESK =
-	'<svg class="deco" viewBox="10 10 44 44" aria-hidden="true" focusable="false"><defs><clipPath id="desk-c"><circle cx="38" cy="26" r="16"/></clipPath></defs>' +
-	'<rect class="sq" x="10" y="22" width="32" height="32" rx="10"/><circle class="ci" cx="38" cy="26" r="16"/>' +
-	'<rect class="ov" x="10" y="22" width="32" height="32" rx="10" clip-path="url(#desk-c)"/></svg>';
-/** NeoPBX: its circle and square, without the receiver */
-const PBX =
-	'<svg class="deco" viewBox="10 10 44 44" aria-hidden="true" focusable="false"><defs><clipPath id="pbx-c"><circle cx="35" cy="29" r="19"/></clipPath></defs>' +
-	'<rect class="sq" x="10" y="31" width="23" height="23" rx="7.1875"/><circle class="ci" cx="35" cy="29" r="19"/>' +
-	'<rect class="ov" x="10" y="31" width="23" height="23" rx="7.1875" clip-path="url(#pbx-c)"/></svg>';
-/** Bulwark: its shield, the four parts of the project's own drawing */
-const SHIELD =
-	'<svg class="deco" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><g class="bw-fill">' +
-	'<path d="M483.028 563.647L63.713 187.183C59.029 182.978 55.226 174.454 55.226 168.159L55.226 122.542C55.226 116.247 60.206 109.988 66.339 108.573L215.181 74.225C221.314 72.809 226.293 76.77 226.293 83.065L226.293 176.92L352.034 147.895C358.167 146.479 363.147 140.219 363.147 133.925L363.147 51.483C363.147 45.189 368.126 38.93 374.259 37.514L488.888 11.061C495.021 9.646 504.979 9.646 511.112 11.061L625.741 37.514C631.874 38.93 636.853 45.189 636.853 51.483L636.853 133.925C636.853 140.219 641.833 146.479 647.966 147.895L773.707 176.92L773.707 83.065C773.707 76.77 778.686 72.809 784.819 74.225L933.661 108.573C939.794 109.988 944.774 116.247 944.774 122.542L944.774 168.159C944.774 174.454 940.971 182.978 936.287 187.183L516.972 563.647C507.605 572.056 492.395 572.056 483.028 563.647Z"/>' +
-	'<path d="M944.774 332.832L944.774 396.969C944.774 403.263 941.16 411.987 936.709 416.437L884.411 468.736C879.96 473.186 876.347 481.91 876.347 488.204L876.347 682.08C876.345 718.462 866.664 750.017 847.953 778.668L658.833 589.547L944.774 332.832Z"/>' +
-	'<path d="M55.226 332.832L55.226 385.564C55.226 398.153 62.453 415.6 71.355 424.501L107.525 460.671C116.426 469.573 123.653 487.02 123.653 499.609L123.653 682.08C123.655 718.462 133.336 750.017 152.047 778.668L341.167 589.547L55.226 332.832Z"/>' +
-	'<path d="M765.645 857.641C701.996 901.327 612.26 941.932 500 990Q500 990 500 990C387.74 941.932 298.004 901.327 234.355 857.641L427.917 664.079C435.604 668.703 443.74 672.579 452.215 675.636C467.543 681.179 483.703 684.007 500 683.996C516.297 684.007 532.457 681.179 547.785 675.636C556.261 672.579 564.396 668.703 572.083 664.079L765.645 857.641Z"/></g></svg>';
+
+/** A product's logo in one colour (fill="currentColor"), inline so that it takes the text
+    colour of the layer it lies on. The files carry role="img" and their name. */
+const mono = (name) => read('src', 'logos', `${name}-logo-mono.svg`).trim().replace('<svg ', '<svg class="layer-logo" focusable="false" ');
 
 // ---------------------------------------------------------------- parts of a page
 
@@ -159,50 +147,52 @@ ${footer(lang)}
 
 // ---------------------------------------------------------------- the pages
 
-function product(t, id, logoHtml, figure, primary, secondary) {
-	return `<section class="row" id="${id}">
-  <div class="copy">
-    ${logoHtml}
-    <h2 class="display">${t.h2}</h2>
-    <p class="lead">${esc(t.lead)}</p>
-    <ul class="facts">${t.facts.map(([term, text]) => `<li><b>${esc(term)}:</b> ${esc(text)}</li>`).join('')}</ul>
-    <p class="actions"><a class="link-strong" href="${primary}">${esc(t.site)}</a><a class="link-strong" href="${secondary}">${esc(t.more)}</a></p>
+/** A product's layer: its logo as the heading, three columns of text, then its screenshot */
+function product(t, id, tone, name, picture, primary, secondary) {
+	return `<section class="layer layer-${tone}" id="${id}" aria-labelledby="${id}-name">
+  <div class="layer-in">
+    <h2 class="layer-name" id="${id}-name">${mono(name)}</h2>
+    <div class="cols">
+      <p class="say">${t.h2}</p>
+      <div class="col-lead">
+        <p>${esc(t.lead)}</p>
+        <p class="actions"><a class="btn btn-slab" href="${primary}">${esc(t.site)}</a><a class="link-strong" href="${secondary}">${esc(t.more)}</a></p>
+      </div>
+      <ul class="facts">${t.facts.map(([term, text]) => `<li><b>${esc(term)}:</b> ${esc(text)}</li>`).join('')}</ul>
+    </div>
+    <figure class="fig">${picture}</figure>
   </div>
-  <figure class="fig">${figure}</figure>
 </section>`;
 }
 
 function home(lang) {
 	const t = TEXT[lang].home;
-	const scene = '(min-width: 900px) 50vw, 100vw';
-	const pile = '(min-width: 900px) 38vw, 68vw';
-	return `<section class="row hero">
-  <div class="copy">
+	const wide = '(min-width: 1200px) 66vw, (min-width: 720px) 100vw, 150vw';
+	return `<section class="layer layer-open">
+  <div class="open-low">
+    ${LAYERS}
     <h1>${t.h1}</h1>
-    <p class="lead">${esc(t.lead)}</p>
-    <p class="actions"><a class="btn" href="#products">${esc(t.toProducts)}</a><a class="link-strong" href="${href(lang, 'support')}">${esc(t.toSupport)}</a></p>
+    <p class="open-lead">${esc(t.lead)}</p>
+    <p class="actions"><a class="btn btn-slab" href="#products">${esc(t.toProducts)}</a><a class="link-strong" href="${href(lang, 'support')}">${esc(t.toSupport)}</a></p>
   </div>
-  <figure class="fig pile">${LAYERS}
-    ${shot('bulwark', 1600, 900, t.pileAlt.bulwark, pile, true)}
-    ${shot('neopbx', 1280, 800, t.pileAlt.neopbx, pile, true)}
-    ${shot('neodesk', 1600, 907, t.pileAlt.neodesk, pile, true)}
-  </figure>
 </section>
-<div id="products">
-${product(t.neodesk, 'neodesk', logo('neodesk-logo', 'NeoDesk', 'product-logo', 169, 40), DESK.replace('class="deco"', 'class="deco" style="--x:34%;--w:74%;--dy:-4%"') + shot('neodesk', 1600, 907, t.neodesk.alt, scene), LINKS.neodesk, LINKS.neodeskDocs)}
-${product(t.neopbx, 'neopbx', logo('neopbx-logo', 'NeoPBX', 'product-logo', 156, 40), PBX.replace('class="deco"', 'class="deco" style="--x:30%;--w:78%;--dy:-2%"') + shot('neopbx', 1280, 800, t.neopbx.alt, scene), LINKS.neopbxRepo, LINKS.neopbx)}
-${product(t.bulwark, 'bulwark', logo('bulwark-logo', 'Bulwark', 'product-logo', 220, 40), SHIELD.replace('class="deco"', 'class="deco" style="--x:28%;--w:80%;--dy:2%"') + shot('bulwark', 1600, 900, t.bulwark.alt, scene), LINKS.bulwark, LINKS.bulwarkDemo)}
-</div>
-<section class="row shared" id="shared">
-  <h2 class="display">${t.shared.h2}</h2>
-  <dl>${t.shared.rows.map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${esc(text)}</dd></div>`).join('')}</dl>
-</section>
-<section class="row closing">
-  <div class="copy">
-    <h2 class="display">${t.support.h2}</h2>
-    <p class="lead">${esc(t.support.lead)}</p>
-    <p class="body">${esc(t.support.body)}</p>
-    <p class="actions"><a class="link-strong" href="${href(lang, 'support')}">${esc(t.support.link)}</a></p>
+${product(t.neodesk, 'products', 'desk', 'neodesk', shot('neodesk', 1600, 907, t.neodesk.alt, wide), LINKS.neodesk, LINKS.neodeskDocs)}
+${product(t.neopbx, 'neopbx', 'pbx', 'neopbx', shot('neopbx', 1280, 800, t.neopbx.alt, wide), LINKS.neopbxRepo, LINKS.neopbx)}
+${product(t.bulwark, 'bulwark', 'bw', 'bulwark', shot('bulwark', 1600, 900, t.bulwark.alt, wide), LINKS.bulwark, LINKS.bulwarkDemo)}
+<section class="layer layer-base" id="shared">
+  <div class="layer-in">
+    <div class="part">
+      <h2 class="display">${t.shared.h2}</h2>
+      <dl>${t.shared.rows.map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${esc(text).replace('AGPL-3.0', '<span class="nowrap">AGPL-3.0</span>')}</dd></div>`).join('')}</dl>
+    </div>
+    <div class="part">
+      <h2 class="display">${t.support.h2}</h2>
+      <div class="part-body">
+        <p class="lead">${esc(t.support.lead)}</p>
+        <p class="body">${esc(t.support.body)}</p>
+        <p class="actions"><a class="link-strong" href="${href(lang, 'support')}">${esc(t.support.link)}</a></p>
+      </div>
+    </div>
   </div>
 </section>`;
 }
