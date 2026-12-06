@@ -40,7 +40,7 @@ for (const [width, height] of WINDOWS) {
 			const opening = document.querySelector('.layer-open');
 			const next = opening.nextElementSibling;
 			// The seam is drawn above the slab's own top edge
-			const seam = parseFloat(getComputedStyle(next, '::before').borderTopWidth) || 0;
+			const seam = -parseFloat(getComputedStyle(next, '::before').top) || 0;
 			return {
 				nextTop: next.getBoundingClientRect().top - seam,
 				openingBottom: opening.getBoundingClientRect().bottom,

@@ -239,17 +239,30 @@ a:focus-visible, summary:focus-visible {
   background: var(--slab);
   color: var(--ink);
 }
-.layer + .layer::before {
+/* The seam is a filled shape that lies under the slab and stands out by its width, and the
+   slab's colour is a second shape on top of it. A seam drawn as a line around the slab only
+   met the slab's edge, and a hairline of the slab below showed between the two. */
+.layer + .layer { background: none; isolation: isolate; }
+.layer + .layer::before, .layer + .layer::after {
   content: "";
   position: absolute;
+  pointer-events: none;
+}
+.layer + .layer::before {
+  z-index: -2;
   top: calc(var(--seam) * -1);
   right: calc(var(--seam) * -1);
   left: calc(var(--seam) * -1);
-  height: calc(var(--round) + var(--seam));
-  border: var(--seam) solid var(--bg);
-  border-bottom: 0;
+  /* Reaches further down than the round corners, so it ends under the slab */
+  height: calc(var(--round) * 2 + var(--seam));
   border-radius: calc(var(--round) + var(--seam)) calc(var(--round) + var(--seam)) 0 0;
-  pointer-events: none;
+  background: var(--bg);
+}
+.layer + .layer::after {
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--slab);
 }
 .layer-desk { --slab: #58a6ff; --ink: #141616; --stop: 18px; }
 .layer-pbx { --slab: #a3e635; --ink: #141616; --stop: 36px; }
