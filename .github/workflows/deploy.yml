@@ -1,0 +1,57 @@
+name: Deploy
+
+# Every push to main goes to https://beta.neostack.systems. https://neostack.systems
+# is deployed by hand: Actions, Deploy, Run workflow, target production.
+# Secrets: DEPLOY_SSH_KEY (the deploy user's private key), DEPLOY_SSH_HOST
+# and DEPLOY_KNOWN_HOSTS (the web server and its host key). The key can only
+# upload this site; the server refuses any other command.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [beta, production]
+        default: beta
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.target || 'beta' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TARGET: ${{ inputs.target || 'beta' }}
+    environment:
+      name: ${{ inputs.target || 'beta' }}
+      url: ${{ (inputs.target || 'beta') == 'production' && 'https://neostack.systems' || 'https://beta.neostack.systems' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        run: |
+          if [ "$TARGET" = production ]; then host=neostack.systems; else host=beta.neostack.systems; fi
+          SITE_URL="https://$host" node build.mjs
+      - name: Upload
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          tar -C dist -cf - . | ssh -i ~/.ssh/deploy -o BatchMode=yes -o IdentitiesOnly=yes \
+            "neodesk-deploy@$DEPLOY_SSH_HOST" "$TARGET"
+          rm -f ~/.ssh/deploy
