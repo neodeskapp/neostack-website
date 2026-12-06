@@ -271,14 +271,22 @@ a:focus-visible, summary:focus-visible {
    mark's size (--m, one unit of its drawing is --u), so text and shapes scale together. */
 .layer-open {
   --ink: #141616;
-  --m: 112vw;
+  /* The opening is the whole first window: it ends where the next slab's round edge and
+     its seam begin, just below the window, so nothing of that slab shows before a visitor
+     scrolls. */
+  --fold: calc(100svh - var(--top) + var(--round) + var(--seam));
+  /* The mark is 112 % of the window's width. In a tall window it is larger, because it has
+     to cover the height too: the slabs reach 0.6 of the mark's size above the opening's
+     foot. In a low window it is smaller, so that headline, lead and links fit under the
+     header: they take 0.3 of the mark's size and 200 px. */
+  --m: min(max(112vw, calc(var(--fold) / 0.6)), calc((var(--fold) - 200px) / 0.3));
   --u: calc(var(--m) / 44);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: clamp(calc(var(--m) * 0.38), calc(100svh - var(--top)), calc(var(--m) * 0.6));
+  height: var(--fold);
   margin-top: 0;
-  padding: 0 var(--edge) calc(var(--u) * 1.3 + var(--round) + var(--seam));
+  padding: 0 var(--edge) calc(var(--u) * 2 + var(--round) + var(--seam));
   border-radius: 0;
   overflow: hidden;
   text-align: center;
@@ -287,7 +295,8 @@ a:focus-visible, summary:focus-visible {
 .layer-open .ci { fill: #a3e635; }
 .layer-open .ov { fill: #3fd0c4; }
 /* The lead and the links; the mark's centre lies 7.6 units above their top edge */
-.open-low { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.75); }
+/* They stay on the blue slab, also in a low window where the mark is narrower than the page */
+.open-low { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.75); width: 100%; max-width: calc(var(--u) * 30); margin: 0 auto; }
 .layer-open .mark {
   position: absolute;
   left: 50%;
@@ -306,7 +315,8 @@ a:focus-visible, summary:focus-visible {
   transform: translate(-50%, -50%);
   font-family: var(--display);
   font-weight: 800;
-  font-size: calc(var(--m) * 0.07);
+  /* In a tall window the mark grows with the height; the headline still has to fit the width */
+  font-size: min(calc(var(--m) * 0.07), 13vw);
   line-height: 0.92;
   letter-spacing: -0.045em;
   text-wrap: balance;
@@ -314,7 +324,7 @@ a:focus-visible, summary:focus-visible {
 }
 .layer-open h1 span { display: block; letter-spacing: -0.04em; }
 .open-lead, .layer-open .actions { position: relative; }
-.open-lead { max-width: 31em; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.5; font-weight: 500; }
+.open-lead { max-width: min(31em, 100%); font-size: clamp(18px, 1.45vw, 22px); line-height: 1.5; font-weight: 500; }
 .layer-open .actions { justify-content: center; }
 
 /* A product's slab: its logo as the heading, three columns of text under a rule, then the
@@ -418,6 +428,16 @@ a:focus-visible, summary:focus-visible {
 .foot-group a:hover { text-decoration: underline; }
 .foot .wordmark { display: block; width: 100%; height: auto; margin-top: clamp(56px, 8vw, 120px); fill: var(--rule); }
 
+/* A very low window, such as a phone held sideways, cannot hold the opening at any size
+   that still reads. There the mark keeps the window's width and the opening is taller than
+   the window: the links come into sight with the first scroll. */
+@media (min-width: 720px) and (max-height: 519px) {
+  .layer-open {
+    --m: max(112vw, calc(var(--fold) / 0.6));
+    height: max(var(--fold), calc(var(--m) * 0.3 + 200px));
+  }
+}
+
 @media (max-width: 1199px) {
   /* Two columns: what the slab says above, lead and facts side by side */
   .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -429,8 +449,8 @@ a:focus-visible, summary:focus-visible {
 @media (max-width: 719px) {
   .layer { --seam: 4px; }
   .layer-open {
-    --m: 214vw;
-    height: clamp(calc(var(--m) * 0.8), calc(100svh - var(--top)), calc(var(--m) * 1.02));
+    /* A phone: 214 % of the width; the texts take 0.226 of the mark's size and 330 px */
+    --m: min(max(214vw, calc(var(--fold) / 1.02)), calc((var(--fold) - 330px) / 0.226));
     padding-bottom: calc(var(--u) * 1.6 + var(--round) + var(--seam));
   }
   .layer-open h1 { font-size: min(calc(var(--m) * 0.067), 15vw); }
