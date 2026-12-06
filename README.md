@@ -18,6 +18,7 @@ cd dist && python3 -m http.server 4477                    # look at it on http:/
 ```text
 build.mjs         the build: the frame of a page, the header, the footer, the home page's slabs
 check.mjs         what the build checks at its end
+test/fold.mjs     a browser test of the home page's first window
 src/text.mjs      every sentence, in English and German, the company's details and the links
 src/site.css      the styles
 src/icons.json    the GitHub and language glyphs of the header
@@ -42,6 +43,15 @@ The build stops with a list of problems when one of these fails:
 - Every page has one `h1`, a title of at most 60 characters that no other page has, and a
   description of at most 155 characters.
 - Every image has an alt text, and no placeholder is left in a page.
+
+`test/fold.mjs` looks at the built home page in a browser, in window sizes from a phone to a
+large screen: before a visitor scrolls, the opening fills the window, its headline is in sight
+and nothing of the first product's slab is. CI runs it on every pull request. To run it
+yourself, build first and point it at a Playwright package that has Chromium:
+
+```sh
+node build.mjs && PLAYWRIGHT=/path/to/node_modules/playwright node test/fold.mjs
+```
 
 ## Pictures
 

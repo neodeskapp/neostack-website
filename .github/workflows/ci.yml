@@ -1,7 +1,8 @@
 name: CI
 
 # Builds the site for every pull request. The build runs the checks in check.mjs
-# (links, anchors, both languages, titles) and fails when one of them does.
+# (links, anchors, both languages, titles) and fails when one of them does. Then a
+# browser looks at the home page's first window (test/fold.mjs).
 
 on:
   pull_request:
@@ -13,10 +14,16 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node build.mjs
+      # The opening has to fill the first window in every window size: test/fold.mjs
+      - name: Browser test
+        run: |
+          npm install --no-save --no-package-lock playwright@1.64.1
+          npx playwright install --with-deps chromium
+          node test/fold.mjs
