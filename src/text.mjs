@@ -59,11 +59,6 @@ export const TEXT = {
 			lead: 'NeoStack makes open source software for remote support, phone calls and mail. It runs on your own server.',
 			toProducts: 'See the products',
 			toSupport: 'Support and licences',
-			pileAlt: {
-				bulwark: 'The Bulwark webmail with a folder list, the inbox and an open message',
-				neopbx: 'The NeoPBX console with the list of extensions',
-				neodesk: 'The NeoDesk console with the list of devices'
-			},
 			neodesk: {
 				h2: 'Your own <span class="blue">remote desktop</span> server',
 				lead: 'NeoDesk is a RustDesk-compatible server written in Go, with a web console for the devices you look after.',
@@ -241,11 +236,6 @@ export const TEXT = {
 			lead: 'NeoStack entwickelt Open-Source-Software für Fernwartung, Telefonie und E-Mail. Sie läuft auf deinem eigenen Server.',
 			toProducts: 'Zu den Produkten',
 			toSupport: 'Support und Lizenzen',
-			pileAlt: {
-				bulwark: 'Das Webmail Bulwark mit Ordnerliste, Posteingang und einer geöffneten Nachricht',
-				neopbx: 'Die Konsole von NeoPBX mit der Liste der Nebenstellen',
-				neodesk: 'Die Konsole von NeoDesk mit der Geräteliste'
-			},
 			neodesk: {
 				h2: 'Dein eigener <span class="blue">Remote-Desktop</span>-Server',
 				lead: 'NeoDesk ist ein RustDesk-kompatibler Server in Go, mit einer Web-Konsole für die Geräte, die du betreust.',

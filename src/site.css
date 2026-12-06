@@ -192,7 +192,6 @@ a:focus-visible, summary:focus-visible {
 }
 .lead { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; max-width: 34ch; }
 .body { color: var(--muted); font-size: 18px; max-width: 44ch; }
-.product-logo { display: block; height: 32px; width: auto; }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 .btn {
@@ -216,95 +215,166 @@ a:focus-visible, summary:focus-visible {
 .fig { min-width: 0; }
 .shot { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); }
 
-/* The home page is a pile: every section is a slab of one colour with a round top edge that
-   lies on the one before it. The slabs keep the same colours in both schemes, each with the
-   text colour that reads on it: dark on blue (7.2:1) and lime (12:1), white on red (4.65:1). */
+/* The home page is a pile. It opens with the NeoStack mark drawn larger than the window,
+   then every section is a slab of one colour with a round top edge that lies on the one
+   before it, with a seam of the page colour along that edge. The slabs keep the same colours
+   in both schemes, each with the text colour that reads on it: dark on teal (9.5:1), blue
+   (7.2:1) and lime (12:1), white on red (4.65:1). */
 .layer {
   --ink: var(--text);
   --slab: var(--bg);
   --round: clamp(24px, 3.4vw, 48px);
-  /* How far down a slab stops while the next one slides over it, so that the edges of the
-     slabs below stay in sight as a pile */
+  --seam: 6px;
+  /* How far down a slab stops while the next one slides over it, so that the top edges of
+     the slabs below stay in sight as a pile */
   --stop: 0px;
+  /* The columns every slab shares: the first holds what the slab says, the other two the rest */
+  --grid: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
+  --col-gap: clamp(32px, 4vw, 64px);
+  --beat: clamp(28px, 3.2vw, 48px);
   position: relative;
   margin-top: calc(var(--round) * -1);
-  padding: calc(var(--round) + clamp(28px, min(4.4vw, 6.5vh), 64px)) var(--edge) calc(var(--round) + clamp(48px, 5.6vw, 80px));
+  padding: calc(var(--round) + var(--beat)) var(--edge) calc(var(--round) + var(--beat) * 2);
   border-radius: var(--round) var(--round) 0 0;
   background: var(--slab);
   color: var(--ink);
 }
-.layer-hero { margin-top: 0; border-radius: 0; padding-top: clamp(56px, 7vw, 104px); }
-.layer-desk { --slab: #58a6ff; --ink: #141616; --stop: 16px; }
-.layer-pbx { --slab: #a3e635; --ink: #141616; --stop: 32px; }
-.layer-bw { --slab: var(--bw); --ink: #ffffff; --stop: 48px; }
-.layer-base { padding-bottom: clamp(96px, 11vw, 160px); }
-
-/* On a slab everything takes the slab's text colour: the coloured words of a heading are
-   set lighter instead, rules are the text colour faded, links underline in it */
-.layer-desk, .layer-pbx, .layer-bw { --rule: color-mix(in srgb, var(--ink) 32%, transparent); }
-.layer-desk .display span, .layer-pbx .display span, .layer-bw .display span { color: inherit; font-weight: 400; }
-.layer-desk .link-strong, .layer-pbx .link-strong, .layer-bw .link-strong { text-decoration-color: currentColor; }
-.layer-desk a:focus-visible, .layer-pbx a:focus-visible, .layer-bw a:focus-visible { outline-color: var(--ink); }
-.layer-desk .shot, .layer-pbx .shot, .layer-bw .shot { border-color: color-mix(in srgb, #141616 28%, transparent); }
-
-/* Hero: the claim across the whole width, the lead under it, the links where the screenshots
-   of the slabs below begin */
-.layer-hero .layer-in {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(32px, 4vw, 56px) clamp(40px, 5vw, 80px);
-  align-items: end;
+.layer + .layer::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--seam) * -1);
+  right: calc(var(--seam) * -1);
+  left: calc(var(--seam) * -1);
+  height: calc(var(--round) + var(--seam));
+  border: var(--seam) solid var(--bg);
+  border-bottom: 0;
+  border-radius: calc(var(--round) + var(--seam)) calc(var(--round) + var(--seam)) 0 0;
+  pointer-events: none;
 }
-.layer-hero h1 {
-  grid-column: 1 / -1;
+.layer-desk { --slab: #58a6ff; --ink: #141616; --stop: 18px; }
+.layer-pbx { --slab: #a3e635; --ink: #141616; --stop: 36px; }
+.layer-bw { --slab: var(--bw); --ink: #ffffff; --stop: 54px; }
+.layer-base { padding-bottom: calc(var(--beat) * 3); }
+
+/* On a slab everything takes the slab's text colour: the coloured words of a headline are
+   set light instead, rules are the text colour faded, links underline in it */
+.layer-open, .layer-desk, .layer-pbx, .layer-bw { --rule: color-mix(in srgb, var(--ink) 32%, transparent); }
+.layer-open h1 span, .say span { color: inherit; font-weight: 300; }
+.layer-open .link-strong, .layer-desk .link-strong, .layer-pbx .link-strong, .layer-bw .link-strong { text-decoration-color: currentColor; }
+.layer-open a:focus-visible, .layer-desk a:focus-visible, .layer-pbx a:focus-visible, .layer-bw a:focus-visible { outline-color: var(--ink); }
+.layer-desk .shot, .layer-pbx .shot, .layer-bw .shot { border-color: color-mix(in srgb, #141616 28%, transparent); }
+/* The main link on a slab: a button in the page colour */
+.btn-slab { background: var(--bg); color: var(--text); }
+
+/* The opening: the mark's two slabs larger than the window, the headline on the lens where
+   they overlap, the lead and the links on the blue slab. Every position is a share of the
+   mark's size (--m, one unit of its drawing is --u), so text and shapes scale together. */
+.layer-open {
+  --ink: #141616;
+  --m: 112vw;
+  --u: calc(var(--m) / 44);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: clamp(calc(var(--m) * 0.38), calc(100svh - var(--top)), calc(var(--m) * 0.6));
+  margin-top: 0;
+  padding: 0 var(--edge) calc(var(--u) * 1.3 + var(--round) + var(--seam));
+  border-radius: 0;
+  overflow: hidden;
+  text-align: center;
+}
+.layer-open .sq { fill: #58a6ff; }
+.layer-open .ci { fill: #a3e635; }
+.layer-open .ov { fill: #3fd0c4; }
+/* The lead and the links; the mark's centre lies 7.6 units above their top edge */
+.open-low { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.75); }
+.layer-open .mark {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -7.6);
+  width: var(--m);
+  height: var(--m);
+  max-width: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.layer-open h1 {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -7.6);
+  width: min(calc(var(--u) * 24.5), 100%);
+  transform: translate(-50%, -50%);
   font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(52px, 8.6vw, 136px);
-  line-height: 0.9;
-  letter-spacing: -0.05em;
+  font-weight: 800;
+  font-size: calc(var(--m) * 0.07);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
   text-wrap: balance;
   hyphens: manual;
 }
-.layer-hero .actions { padding-bottom: 4px; }
+.layer-open h1 span { display: block; letter-spacing: -0.04em; }
+.open-lead, .layer-open .actions { position: relative; }
+.open-lead { max-width: 31em; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.5; font-weight: 500; }
+.layer-open .actions { justify-content: center; }
 
-/* A product's slab: words on the left, screenshot and facts on the right */
-.layer-desk .layer-in, .layer-pbx .layer-in, .layer-bw .layer-in {
+/* A product's slab: its logo as the heading, three columns of text under a rule, then the
+   screenshot from the second column out over the right edge */
+.layer-name { line-height: 0; }
+.layer-logo { display: block; width: auto; height: clamp(44px, min(6.4vw, 10vh), 92px); }
+.layer-bw .layer-logo { height: clamp(36px, min(5.1vw, 8vh), 74px); }
+.cols {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 48px clamp(40px, 5vw, 80px);
+  grid-template-columns: var(--grid);
+  gap: 28px var(--col-gap);
   align-items: start;
+  margin-top: var(--beat);
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
 }
-.copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.copy .display { margin-top: clamp(28px, 3vw, 40px); font-size: clamp(42px, 4.7vw, 72px); }
-.copy .lead { margin-top: 24px; max-width: 30ch; }
-.copy .actions { margin-top: 36px; }
-/* The logo on a plate of the page colour, so its blue, lime or red stays whole on the slab */
-.plate { display: inline-flex; padding: 14px 18px; border-radius: 4px; background: var(--bg); }
-.media { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.facts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; padding: 0; font-size: 16px; line-height: 1.55; }
-.facts li { padding-top: 14px; border-top: 1px solid var(--rule); }
+.say {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(30px, 3.2vw, 48px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  hyphens: manual;
+}
+.col-lead { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; font-size: 18px; }
+.facts { list-style: none; padding: 0; font-size: 16px; line-height: 1.55; }
+.facts li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .facts b { font-weight: 600; }
-/* The main link of a slab: an outline in the slab's text colour, so that only the logo's plate
-   and the screenshot are in the page colour */
-.btn-line { height: 48px; padding: 0 20px; border: 2px solid var(--ink); background: transparent; color: var(--ink); }
+.fig {
+  min-width: 0;
+  margin-top: var(--beat);
+  margin-right: calc(var(--edge) * -1);
+  margin-left: calc((100% - var(--col-gap) * 2) * 5 / 13 + var(--col-gap));
+}
+.fig .shot { border-right: 0; border-radius: 4px 0 0 4px; }
 
 /* The last slab, in the page colour again: what all three share, then support */
-.part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(40px, 5vw, 80px); align-items: start; }
-.part + .part { margin-top: clamp(72px, 9vw, 128px); }
-.part .display { font-size: clamp(38px, 4.2vw, 64px); max-width: 9em; }
-.part dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(28px, 3vw, 48px); padding-top: 10px; }
+.part { display: grid; grid-template-columns: var(--grid); gap: 32px var(--col-gap); align-items: start; }
+.part + .part { margin-top: calc(var(--beat) * 2.5); }
+.part .display { font-size: clamp(40px, 4.4vw, 64px); max-width: 9em; }
+.part dl, .part-body { grid-column: 2 / -1; }
+.part dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px var(--col-gap); padding-top: 8px; }
 .part dl > div { padding-top: 16px; border-top: 1px solid var(--rule); }
 .part dt { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2vw, 26px); letter-spacing: -0.02em; line-height: 1.2; }
 .part dd { margin-top: 10px; color: var(--muted); font-size: 17px; max-width: 34em; }
-.part-body { display: flex; flex-direction: column; gap: 20px; padding-top: 10px; }
+.part-body { display: flex; flex-direction: column; gap: 20px; padding-top: 8px; }
 .part-body .lead { max-width: 30em; }
 .part-body .actions { margin-top: 8px; }
 
-/* The slabs stop while the next one slides over them, on screens tall enough to show a whole
-   slab, and only for visitors who don't ask for less motion. Elsewhere they lie on each
-   other and scroll as one page. */
-@media (min-width: 1000px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
-  .layer-hero, .layer-desk, .layer-pbx, .layer-bw { position: sticky; top: var(--stop); }
+/* The slabs stop while the next one slides over them, on screens large enough to hold a
+   whole slab, and only for visitors who don't ask for less motion. A product's slab then
+   fills the window and its screenshot runs on under the next slab. Elsewhere the slabs lie
+   on each other and scroll as one page. */
+@media (min-width: 1200px) and (min-height: 820px) and (prefers-reduced-motion: no-preference) {
+  .layer-open, .layer-desk, .layer-pbx, .layer-bw { position: sticky; top: var(--stop); }
+  .layer-desk, .layer-pbx, .layer-bw { height: calc(100svh - var(--stop) + var(--round)); padding-bottom: var(--round); }
+  .layer-desk .layer-in, .layer-pbx .layer-in, .layer-bw .layer-in { display: flex; flex-direction: column; height: 100%; }
+  .layer-desk .fig, .layer-pbx .fig, .layer-bw .fig { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .layer-desk .fig .shot, .layer-pbx .fig .shot, .layer-bw .fig .shot { border-bottom: 0; border-radius: 4px 0 0 0; }
 }
 
 /* Text pages: support, company, imprint, privacy */
@@ -349,25 +419,26 @@ a:focus-visible, summary:focus-visible {
 .foot .wordmark { display: block; width: 100%; height: auto; margin-top: clamp(56px, 8vw, 120px); fill: var(--rule); }
 
 @media (max-width: 1199px) {
-  .facts { grid-template-columns: minmax(0, 1fr); }
-  .facts li { padding: 12px 0; }
-  .facts li:last-child { border-bottom: 1px solid var(--rule); }
-}
-@media (max-width: 999px) {
-  /* One column: logo, heading, lead, screenshot, facts, links */
-  .layer-hero .layer-in, .layer-desk .layer-in, .layer-pbx .layer-in, .layer-bw .layer-in, .part { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  .copy, .media { display: contents; }
-  .plate { align-self: flex-start; }
-  .layer .fig { order: 1; margin-top: 36px; }
-  .layer .facts { order: 2; margin-top: 32px; }
-  .copy .actions { order: 3; margin-top: 36px; }
-  .layer-hero .lead { margin-top: 28px; }
-  .layer-hero .actions { margin-top: 36px; }
-  .lead { max-width: 30em; }
-  .part dl { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 32px; padding-top: 0; }
-  .part-body { margin-top: 24px; padding-top: 0; }
+  /* Two columns: what the slab says above, lead and facts side by side */
+  .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .say { grid-column: 1 / -1; max-width: 18em; }
+  .fig { margin-left: 0; }
+  .part { grid-template-columns: minmax(0, 1fr); }
+  .part dl, .part-body { grid-column: auto; }
 }
 @media (max-width: 719px) {
+  .layer { --seam: 4px; }
+  .layer-open {
+    --m: 214vw;
+    height: clamp(calc(var(--m) * 0.8), calc(100svh - var(--top)), calc(var(--m) * 1.02));
+    padding-bottom: calc(var(--u) * 1.6 + var(--round) + var(--seam));
+  }
+  .layer-open h1 { font-size: min(calc(var(--m) * 0.067), 15vw); }
+  .open-lead { font-size: 17px; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .part dl { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  /* On a phone the screenshot keeps a readable size and runs off the right edge */
+  .fig .shot { width: 150%; max-width: none; }
   .foot-nav { flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
   .foot-group a { padding: 9px 0; }
 }

@@ -36,6 +36,20 @@ const glyph = ({ d, size }) => `<svg width="${size}" height="${size}" viewBox="0
 /** A page's address in a language: href('de', 'support') is /de/support/ */
 const href = (lang, page = '') => `${LANGS.find((l) => l.code === lang).prefix}/${page ? `${page}/` : ''}`;
 
+// ---------------------------------------------------------------- the marks
+
+/** NeoStack: the two slabs, as neodeskapp/branding draws them; the opening draws it larger
+    than the window */
+const LAYERS =
+	'<svg class="mark" viewBox="10 10 44 44" aria-hidden="true" focusable="false">' +
+	'<path class="sq" d="M23.584 27.261A11.901 7.855 0 0 1 40.416 27.261L50.514 33.926A11.901 7.855 0 0 1 50.514 45.034L40.416 51.699A11.901 7.855 0 0 1 23.584 51.699L13.486 45.034A11.901 7.855 0 0 1 13.486 33.926Z"/>' +
+	'<path class="ci" d="M23.584 12.301A11.901 7.855 0 0 1 40.416 12.301L50.514 18.966A11.901 7.855 0 0 1 50.514 30.074L40.416 36.739A11.901 7.855 0 0 1 23.584 36.739L13.486 30.074A11.901 7.855 0 0 1 13.486 18.966Z"/>' +
+	'<path class="ov" d="M16.404 32L23.584 27.261A11.901 7.855 0 0 1 40.416 27.261L47.596 32L40.416 36.739A11.901 7.855 0 0 1 23.584 36.739Z"/></svg>';
+
+/** A product's logo in one colour (fill="currentColor"), inline so that it takes the text
+    colour of the layer it lies on. The files carry role="img" and their name. */
+const mono = (name) => read('src', 'logos', `${name}-logo-mono.svg`).trim().replace('<svg ', '<svg class="layer-logo" focusable="false" ');
+
 // ---------------------------------------------------------------- parts of a page
 
 /** A screenshot in the visitor's colour scheme, in two sizes: w and h are the larger file's */
@@ -133,38 +147,38 @@ ${footer(lang)}
 
 // ---------------------------------------------------------------- the pages
 
-/** A product's layer: one slab in the product's colour with its logo on a plate of the page
-    colour, its words on the left and its screenshot with the facts on the right */
-function product(t, id, tone, logoHtml, figure, primary, secondary) {
-	return `<section class="layer layer-${tone}" id="${id}" aria-labelledby="${id}-h">
+/** A product's layer: its logo as the heading, three columns of text, then its screenshot */
+function product(t, id, tone, name, picture, primary, secondary) {
+	return `<section class="layer layer-${tone}" id="${id}" aria-labelledby="${id}-name">
   <div class="layer-in">
-    <div class="copy">
-      <p class="plate">${logoHtml}</p>
-      <h2 class="display" id="${id}-h">${t.h2}</h2>
-      <p class="lead">${esc(t.lead)}</p>
-      <p class="actions"><a class="btn btn-line" href="${primary}">${esc(t.site)}</a><a class="link-strong" href="${secondary}">${esc(t.more)}</a></p>
-    </div>
-    <div class="media">
-      <figure class="fig">${figure}</figure>
+    <h2 class="layer-name" id="${id}-name">${mono(name)}</h2>
+    <div class="cols">
+      <p class="say">${t.h2}</p>
+      <div class="col-lead">
+        <p>${esc(t.lead)}</p>
+        <p class="actions"><a class="btn btn-slab" href="${primary}">${esc(t.site)}</a><a class="link-strong" href="${secondary}">${esc(t.more)}</a></p>
+      </div>
       <ul class="facts">${t.facts.map(([term, text]) => `<li><b>${esc(term)}:</b> ${esc(text)}</li>`).join('')}</ul>
     </div>
+    <figure class="fig">${picture}</figure>
   </div>
 </section>`;
 }
 
 function home(lang) {
 	const t = TEXT[lang].home;
-	const scene = '(min-width: 1000px) 54vw, 100vw';
-	return `<section class="layer layer-hero">
-  <div class="layer-in">
+	const wide = '(min-width: 1200px) 66vw, (min-width: 720px) 100vw, 150vw';
+	return `<section class="layer layer-open">
+  <div class="open-low">
+    ${LAYERS}
     <h1>${t.h1}</h1>
-    <p class="lead">${esc(t.lead)}</p>
-    <p class="actions"><a class="btn" href="#products">${esc(t.toProducts)}</a><a class="link-strong" href="${href(lang, 'support')}">${esc(t.toSupport)}</a></p>
+    <p class="open-lead">${esc(t.lead)}</p>
+    <p class="actions"><a class="btn btn-slab" href="#products">${esc(t.toProducts)}</a><a class="link-strong" href="${href(lang, 'support')}">${esc(t.toSupport)}</a></p>
   </div>
 </section>
-${product(t.neodesk, 'products', 'desk', logo('neodesk-logo', 'NeoDesk', 'product-logo', 169, 40), shot('neodesk', 1600, 907, t.neodesk.alt, scene), LINKS.neodesk, LINKS.neodeskDocs)}
-${product(t.neopbx, 'neopbx', 'pbx', logo('neopbx-logo', 'NeoPBX', 'product-logo', 156, 40), shot('neopbx', 1280, 800, t.neopbx.alt, scene), LINKS.neopbxRepo, LINKS.neopbx)}
-${product(t.bulwark, 'bulwark', 'bw', logo('bulwark-logo', 'Bulwark', 'product-logo', 220, 40), shot('bulwark', 1600, 900, t.bulwark.alt, scene), LINKS.bulwark, LINKS.bulwarkDemo)}
+${product(t.neodesk, 'products', 'desk', 'neodesk', shot('neodesk', 1600, 907, t.neodesk.alt, wide), LINKS.neodesk, LINKS.neodeskDocs)}
+${product(t.neopbx, 'neopbx', 'pbx', 'neopbx', shot('neopbx', 1280, 800, t.neopbx.alt, wide), LINKS.neopbxRepo, LINKS.neopbx)}
+${product(t.bulwark, 'bulwark', 'bw', 'bulwark', shot('bulwark', 1600, 900, t.bulwark.alt, wide), LINKS.bulwark, LINKS.bulwarkDemo)}
 <section class="layer layer-base" id="shared">
   <div class="layer-in">
     <div class="part">
